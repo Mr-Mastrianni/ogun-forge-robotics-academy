@@ -7,6 +7,11 @@ const Layout = lazy(() => import('@/components/Layout').then(m => ({ default: m.
 const Kamitron = lazy(() => import('@/pages/Kamitron'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
+const Apply = lazy(() => import('@/pages/Apply'));
+const SignIn = lazy(() => import('@/pages/SignIn'));
+const Onboarding = lazy(() => import('@/pages/Onboarding'));
+const Portal = lazy(() => import('@/pages/Portal'));
+const Admin = lazy(() => import('@/pages/Admin'));
 const SpecimenVault = lazy(() => import('@/pages/SpecimenVault'));
 
 const Manufacturing = lazy(() => import('@/pages/Manufacturing'));
@@ -60,9 +65,14 @@ export default function App() {
           <Route path="/vault" element={<SpecimenVault />} />
           {['services', 'about', 'community', 'contact'].map(path => <Route key={path} path={`/${path}`} element={<Kamitron />} />)}
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/apply" element={<Apply />} />
+          <Route path="/sign-in" element={<SignIn />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
         </Route>
+        <Route path="/onboarding" element={<Onboarding />} />
         <Route element={<Layout />}>
+          <Route path="/portal" element={<Portal />} />
           <Route path="/academy" element={<Home />} />
           <Route path="/manufacturing" element={<Manufacturing />} />
           <Route path="/manufacturing/project/:productionId" element={<Manufacturing />} />

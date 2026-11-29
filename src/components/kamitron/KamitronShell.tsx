@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useUi } from '@/lib/uiStore';
+import { useAuth } from '@/lib/auth';
+import { useMember } from '@/lib/member';
 import { Glyph, type GlyphKind } from '@/components/kamitron/Glyphs';
 import '@/styles/solar-genesis.css';
 import '@/styles/solar-genesis-living.css';
@@ -44,6 +46,33 @@ function useRouteScroll() {
   }, [pathname, hash]);
 }
 
+/** Sign in, apply, or jump to your portal; admins also get the dashboard. */
+function AccountNav() {
+  const { access, me } = useMember();
+  const auth = useAuth();
+  const { pathname } = useLocation();
+  if (access === 'loading') return <span className="sg-account" aria-hidden="true" />;
+  const links: { to: string; label: string; cta?: boolean }[] = [];
+  if (access === 'signed-out' || access === 'unavailable') {
+    if (access === 'signed-out') links.push({ to: '/sign-in', label: 'Sign in' });
+    links.push({ to: '/apply', label: 'Apply', cta: true });
+  } else {
+    if (access === 'member' || access === 'admin' || access === 'paused') links.push({ to: '/portal', label: 'Portal' });
+    if (access === 'onboarding') links.push({ to: '/onboarding', label: 'Start onboarding', cta: true });
+    if (access === 'visitor' || access === 'denied') links.push({ to: '/apply', label: 'Apply', cta: true });
+    if (access === 'pending') links.push({ to: '/apply', label: 'Application' });
+    if (me?.user.isAdmin) links.push({ to: '/admin', label: 'Admin' });
+  }
+  return (
+    <span className="sg-account">
+      {links.map((l) => (
+        <Link key={l.to} to={l.to} className={l.cta ? 'sg-account-cta' : pathname === l.to ? 'is-current' : undefined} aria-current={pathname === l.to ? 'page' : undefined}>{l.label}</Link>
+      ))}
+      {auth.status === 'signed-in' && <button type="button" className="sg-signout" onClick={() => void auth.signOut()}>Sign out</button>}
+    </span>
+  );
+}
+
 /** The site-wide header: Kamitron brand, primary navigation and the motion switch. */
 export function SiteHeader() {
   const motion = useUi(s => s.motion);
@@ -61,6 +90,7 @@ export function SiteHeader() {
           const current = n.to === '/academy' ? academy : location.pathname === n.to;
           return <Link key={n.to} to={n.to} className={current ? 'is-current' : undefined} aria-current={current ? 'page' : undefined}>{n.label}</Link>;
         })}
+        <AccountNav />
       </nav>
       <button type="button" className="sg-motion" onClick={toggleMotion} aria-pressed={!motion}>{motion ? 'Pause motion' : 'Resume motion'}</button>
     </header>

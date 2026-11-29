@@ -219,3 +219,42 @@ pnpm test:manufacturing    # cost math, sequential gates, payment allocation, im
 ## Kamitron integration
 
 Ogun Forge now includes Kamitron's living technology departments, 35-specimen 3D Vault, services, community, series, history, contact and waitlist. Start at `/kamitron` or `/vault`. See [the integration guide](docs/KAMITRON_INTEGRATION.md) for the route map, GLB model setup, email environment variables and validation commands.
+
+---
+
+## Membership (applications, onboarding, portal, admin)
+
+The academy is members-only. Visitors can use the studio pages, the Specimen Vault, the course outline,
+Lesson 1, its quiz and the Kinematics Bench; everything else asks them to apply.
+
+**Flow:** sign up (Clerk) → `/apply` → admin approves or denies at `/admin` → `/onboarding` (path, goal,
+pace, start date) → `/portal`, which shows the member's stage, what is needed next, tasks, messages and
+pace. Progress syncs from the browser to the member's account and follows them across devices.
+
+**Paths and stages** live in `shared/paths.js` (shared by the browser and the API). Each stage lists
+requirements (lessons, quizzes, labs, boss trials, manufacturing modules, saved blueprints, and
+"review" checkpoints that an admin signs off). `shared/progress.js` evaluates stages and pace.
+
+**API** (Vercel functions in `api/`, logic in `server/`): `/api/apply`, `/api/me`, `/api/admin`, and
+`/api/cron`, which runs daily (see `vercel.json`) to remind stalled, behind or overdue members and email
+admins a digest. The database schema migrates itself on first request.
+
+### Environment variables (Vercel → Settings → Environment Variables)
+
+| Variable | Set by | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Neon integration | Applications, members, progress |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk integration | Sign-in |
+| `ADMIN_EMAILS` | you | Comma-separated admin emails |
+| `CRON_SECRET` | you | Any long random string; protects the daily reminder job |
+| `RESEND_API_KEY`, `CONTACT_FROM` | you | Email (decisions, reminders); skipped until set |
+| `SITE_URL` | optional | Link base for emails, defaults to https://kamitron.com |
+
+Redeploy after changing variables. Until Clerk and the database are connected, the academy stays locked
+with a "memberships open soon" message.
+
+### Tests
+
+`pnpm test` runs the API end to end against an in-memory Postgres (PGlite) with fake sign-in.
+`vite build --mode ui-test` builds a local-only version with test accounts instead of Clerk; that mode
+never ships to production.

@@ -100,7 +100,7 @@ export default function SpecimenVault() {
       </section>
 
       <section className="kp-sec" id="join">
-        <div className="kp-head"><h2>Start free. Grow at your pace.</h2><p>Paid levels open when the Academy launches. Spore builds stay free.</p></div>
+        <div className="kp-head"><h2>Start free. Grow at your pace.</h2><p>Spore builds and the Vault stay free. Members get every build, a guided path and a portal that tracks their progress.</p></div>
         <div className="kp-grid g4">
           {PLANS.map(([name, price, detail]) => <article key={name} className="kp-card">
             <span className={`kp-pill ${price === 'Free' ? 'ok' : 'soon'}`}>{price}</span>
@@ -108,7 +108,7 @@ export default function SpecimenVault() {
             <p>{detail}</p>
           </article>)}
         </div>
-        <div className="kp-actions"><Link className="sg-cta" to="/kamitron#join">Join the Hive waitlist</Link></div>
+        <div className="kp-actions"><Link className="sg-cta" to="/apply">Apply for membership</Link></div>
       </section>
 
       {preview && <section className="kp-sec">
