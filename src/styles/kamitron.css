@@ -6,7 +6,7 @@
 .sg.sg-chrome { min-height: 0; overflow: visible; background: rgb(var(--k-ink) / .92); }
 .sg.sg-chrome .kf { margin-top: 0; }
 
-.sg-account { display: inline-flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); padding-left: clamp(12px, 1.6vw, 22px); border-left: 1px solid #a8c9a230; min-height: 20px; }
+.sg-account { display: inline-flex; align-items: center; white-space: nowrap; gap: clamp(12px, 1.6vw, 22px); padding-left: clamp(12px, 1.6vw, 22px); border-left: 1px solid #a8c9a230; min-height: 20px; }
 .sg-account:empty { display: none; }
 .sg .sg-account a.sg-account-cta { padding: 8px 14px; border-radius: 4px; background: #efc47c; color: #172017; font-weight: 600; }
 .sg .sg-account a.sg-account-cta:hover { background: #ffe1a0; color: #172017; }
