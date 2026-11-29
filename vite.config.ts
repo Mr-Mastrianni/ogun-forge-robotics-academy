@@ -3,9 +3,12 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  // Vercel's Clerk integration names its public key NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.
+  envPrefix: ['VITE_', 'NEXT_PUBLIC_CLERK_'],
   resolve: {
     alias: {
       '@': new URL('./src', import.meta.url).pathname,
+      '@shared': new URL('./shared', import.meta.url).pathname,
     },
   },
   build: {

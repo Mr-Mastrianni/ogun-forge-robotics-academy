@@ -11,6 +11,9 @@ import { allProjects, bossQuizzes, lessonById, projectById } from '@/content';
 import { LAB_MAP } from '@/components/labs';
 import { manufacturingModules } from '@/content/manufacturing';
 import { setPageMeta } from '@/lib/pageMeta';
+import { MembersGate } from '@/components/kamitron/MembersGate';
+import { useMember } from '@/lib/member';
+import '@/styles/members.css';
 import { VIBE_META, VIBE_ORDER, applyUiToDom, systemPrefersReducedMotion, useUi } from '@/lib/uiStore';
 import { Progress } from './ui';
 
@@ -29,6 +32,7 @@ const NAV_GROUPS: { label: string; items: NavEntry[] }[] = [
   {
     label: 'Start here',
     items: [
+      { to: '/portal', label: 'Your portal', glyph: '◎', hint: 'Your path, stage and next steps' },
       { to: '/', label: 'Kamitron home', glyph: '◉', hint: 'Return to the research studio' },
       { to: '/academy', label: 'Academy home', glyph: '⌘', hint: 'The guided 4-step path' },
       { to: '/course', label: 'Course roadmap', glyph: '⌘', hint: '16 lessons across 8 weeks' },
@@ -84,7 +88,7 @@ const NAV_GROUPS: { label: string; items: NavEntry[] }[] = [
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 const MOBILE_TABS: NavEntry[] = [
-  { to: '/academy', label: 'Academy', glyph: '◉', hint: '' },
+  { to: '/portal', label: 'Portal', glyph: '◎', hint: '' },
   { to: '/course', label: 'Course', glyph: '⌘', hint: '' },
   { to: '/labs', label: 'Labs', glyph: '⚙', hint: '' },
   { to: '/ideas', label: 'Ideas', glyph: '🧬', hint: '' },
@@ -135,6 +139,7 @@ function academyMeta(pathname: string): { title: string; description: string } {
   }
   const item = ALL_ITEMS.filter((i) => i.to !== '/').sort((a, b) => b.to.length - a.to.length)
     .find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
+  if (pathname === '/portal') return { title: 'Your portal · Ogun Forge Academy', description: 'Your path, your stage and what to do next.' };
   if (pathname === '/academy') {
     return { title: 'Ogun Forge Robotics Academy · Kamitron', description: 'A self-paced robotics engineering course: 16 lessons across eight weeks, ten interactive 3D labs, quizzes, flashcards and 88 build blueprints.' };
   }
@@ -464,7 +469,9 @@ export function Layout() {
           </header>
 
           <main id="academy-main" className="relative z-10 min-w-0 flex-1 px-3 pb-28 pt-5 sm:px-5 lg:pb-16">
-            <Outlet />
+            <MembersGate>
+              <Outlet />
+            </MembersGate>
           </main>
 
         </div>

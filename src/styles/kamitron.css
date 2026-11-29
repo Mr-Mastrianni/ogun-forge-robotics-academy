@@ -6,6 +6,13 @@
 .sg.sg-chrome { min-height: 0; overflow: visible; background: rgb(var(--k-ink) / .92); }
 .sg.sg-chrome .kf { margin-top: 0; }
 
+.sg-account { display: inline-flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); padding-left: clamp(12px, 1.6vw, 22px); border-left: 1px solid #a8c9a230; min-height: 20px; }
+.sg-account:empty { display: none; }
+.sg .sg-account a.sg-account-cta { padding: 8px 14px; border-radius: 4px; background: #efc47c; color: #172017; font-weight: 600; }
+.sg .sg-account a.sg-account-cta:hover { background: #ffe1a0; color: #172017; }
+.sg-signout { background: none; border: 0; padding: 0; color: #9fb39b; font: inherit; font-size: .85rem; cursor: pointer; }
+.sg-signout:hover { color: var(--gold); }
+@media (max-width: 900px) { .sg-account { border-left: 0; padding-left: 0; padding-top: 12px; margin-top: 4px; border-top: 1px solid #a8c9a230; width: 100%; flex-wrap: wrap; } }
 .sg-nav a.is-current { color: var(--gold); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
 .kp-loading { min-height: 70vh; display: grid; place-items: center; color: #c5d1bd; font-size: .9rem; }
 .kp-copy-status:empty { display: none; }

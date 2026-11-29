@@ -8,7 +8,7 @@ import { manufacturingModules } from '@/content/manufacturing';
 import { LABS } from '@/components/labs';
 
 const SITE = 'https://kamitron.com';
-const studio = ['/', '/kamitron', '/vault', '/services', '/about', '/community', '/contact', '/privacy'];
+const studio = ['/', '/kamitron', '/vault', '/services', '/about', '/community', '/contact', '/privacy', '/apply'];
 const academy = ['/academy', '/course', '/labs', '/mycelium', '/manufacturing', '/manufacturing/learn', '/quiz', '/flashcards',
   '/progress', '/charts', '/tables', '/atlas', '/ideas', '/glossary', '/achievements', '/beyond'];
 const paths = [

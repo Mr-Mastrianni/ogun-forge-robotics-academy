@@ -13,6 +13,11 @@ import { Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import KamitronShell from '@/components/kamitron/KamitronShell';
 import NotFound from '@/pages/NotFound';
+import Apply from '@/pages/Apply';
+import SignIn from '@/pages/SignIn';
+import Portal from '@/pages/Portal';
+import Admin from '@/pages/Admin';
+import { MemberStaticProvider, type Access } from '@/lib/member';
 import Privacy from '@/pages/Privacy';
 import ProductionWorkspace from '@/components/manufacturing/ProductionWorkspace';
 import Manufacturing from '@/pages/Manufacturing';
@@ -96,6 +101,19 @@ const ROUTES: [string, string][] = [
   ['/beyond', 'even better'],
 ];
 
+/** Pages rendered as a signed-out visitor: free pages open, the rest asks them to apply. */
+const VISITOR_ROUTES: [string, string][] = [
+  ['/academy', 'Learn to build'],
+  ['/lesson/w1l1', 'free part of the academy'],
+  ['/labs/robot-arm', 'Kinematics Bench'],
+  ['/labs/pid-drone', 'for members'],
+  ['/flashcards', 'for members'],
+  ['/portal', 'for members'],
+  ['/apply', 'Create your account'],
+  ['/sign-in', 'Welcome back'],
+  ['/admin', 'Admins only'],
+];
+
 function App() {
   return (
     <Routes>
@@ -105,9 +123,13 @@ function App() {
         <Route path="/vault" element={<SpecimenVault />} />
         {['services', 'about', 'community', 'contact'].map(path => <Route key={path} path={`/${path}`} element={<Kamitron />} />)}
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/apply" element={<Apply />} />
+        <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route element={<Layout />}>
+        <Route path="/portal" element={<Portal />} />
         <Route path="/academy" element={<Home />} />
         <Route path="/manufacturing" element={<Manufacturing />} />
         <Route path="/manufacturing/project/smoke-project" element={<ProductionWorkspace project={testProject} />} />
@@ -149,16 +171,22 @@ console.log(`heritage entries  ${heritageEntries.length}`);
 console.log('--- route renders ---');
 
 let failures = 0;
-for (const [path, needle] of ROUTES) {
+const runs: [string, string, Access][] = [
+  ...ROUTES.map(([p, n]) => [p, n, 'admin'] as [string, string, Access]),
+  ...VISITOR_ROUTES.map(([p, n]) => [p, n, 'signed-out'] as [string, string, Access]),
+];
+for (const [path, needle, access] of runs) {
   try {
     const html = renderToString(
       <StaticRouter location={path}>
-        <App />
+        <MemberStaticProvider access={access}>
+          <App />
+        </MemberStaticProvider>
       </StaticRouter>,
     );
     const ok = html.length > 1200 && html.includes(needle);
     if (!ok) failures++;
-    console.log(`${ok ? 'PASS' : 'WEAK'}  ${path.padEnd(24)} ${String(html.length).padStart(7)} chars  ${needle}`);
+    console.log(`${ok ? 'PASS' : 'WEAK'}  ${access === 'signed-out' ? 'visitor ' : ''}${path.padEnd(24)} ${String(html.length).padStart(7)} chars  ${needle}`);
   } catch (err) {
     failures++;
     console.log(`FAIL  ${path.padEnd(24)} ${(err as Error).message.slice(0, 160)}`);
