@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Backdrop } from './Backdrop';
-import { SiteHeader, SiteFooter } from '@/components/kamitron/KamitronShell';
+import { AccountNav, SiteHeader, SiteFooter } from '@/components/kamitron/KamitronShell';
 import { Glyph } from '@/components/kamitron/Glyphs';
 import { CommandPalette } from './CommandPalette';
 import { BADGES, levelFromXp, nextRank, rankFor, rankProgress } from '@/lib/progression';
@@ -446,20 +446,20 @@ export function Layout() {
                 <button
                   onClick={() => useUi.getState().cycleVibe()}
                   title={`Background: ${VIBE_META[vibe].label}. Click to change.`}
-                  className="rounded-lg border border-k-ember/40 bg-k-ember/10 px-2 py-1.5 font-mono text-[10.5px] text-k-sand hover:border-k-ember"
+                  className="hidden rounded-lg border border-k-ember/40 bg-k-ember/10 px-2 py-1.5 font-mono text-[10.5px] text-k-sand hover:border-k-ember sm:inline-block"
                 >
                   {VIBE_META[vibe].glyph} {VIBE_META[vibe].label}
                 </button>
                 <button
                   onClick={() => setPalette(true)}
-                  className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[13px] text-k-muted lg:hidden"
+                  className="grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-[15px] text-k-muted lg:hidden"
                   aria-label="Search"
                 >
                   ⌕
                 </button>
                 <button
                   onClick={() => setSheet(true)}
-                  className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[13px] text-k-muted lg:hidden"
+                  className="grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-[15px] text-k-muted lg:hidden"
                   aria-label="Open menu"
                 >
                   ☰
@@ -517,10 +517,14 @@ export function Layout() {
                 <span className="holo-kicker">Navigate</span>
                 <button
                   onClick={() => setSheet(false)}
-                  className="rounded-lg border border-white/15 px-3 py-1 font-mono text-[11px] text-k-muted"
+                  className="min-h-[44px] rounded-lg border border-white/15 px-4 font-mono text-[12px] text-k-muted"
                 >
                   close
                 </button>
+              </div>
+              {/* The Kamitron site bar is hidden on phones here, so its account links live in this sheet. */}
+              <div className="sg sg-chrome sg-sheet-account mb-4" data-sg-motion={motionOn ? 'on' : 'off'} onClick={() => setSheet(false)}>
+                <AccountNav />
               </div>
               <button
                 onClick={() => {

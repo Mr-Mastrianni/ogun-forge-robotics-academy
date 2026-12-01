@@ -38,7 +38,7 @@ export const KAMITRON_PAGES = [
     path: '/community', title: 'The Hive', key: 'community', summary: 'Community features, events, workshops and membership',
     glyph: 'lattice', kicker: 'The Hive', heading: 'Learn and build together.',
     lead: 'A growing community of learners, makers and researchers. Join the waitlist to hear about workshops, build days and the platform launch first.',
-    actions: [['/kamitron#join', 'Join the waitlist'], ['/vault', 'Explore the Vault']],
+    actions: [['#join', 'Join the waitlist'], ['/vault', 'Explore the Vault']],
   },
   {
     path: '/contact', title: 'Contact', key: 'contact', summary: 'Start a collaboration, service inquiries and contact information',

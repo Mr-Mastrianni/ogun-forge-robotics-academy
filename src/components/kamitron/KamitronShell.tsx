@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useUi } from '@/lib/uiStore';
 import { useAuth } from '@/lib/auth';
@@ -10,19 +10,46 @@ import '@/styles/kamitron.css';
 
 /** Shared frame for the homepage and every Kamitron studio page. */
 
+/** Desktop bar: the pages most visitors are looking for. */
 const NAV = [
   { to: '/#divisions', label: 'Research' },
   { to: '/academy', label: 'Academy' },
   { to: '/vault', label: 'Vault' },
   { to: '/services', label: 'Services' },
+  { to: '/community', label: 'The Hive' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
+];
+
+/** Phone menu: every studio page, grouped and described so nothing is hidden. */
+const MENU_GROUPS: { heading: string; links: { to: string; label: string; hint: string }[] }[] = [
+  { heading: 'Explore', links: [
+    { to: '/#divisions', label: 'Research divisions', hint: 'Six paths through the studio' },
+    { to: '/kamitron', label: 'Living labs', hint: 'Biomimicry, earth restoration and Inner Kingdom' },
+    { to: '/vault', label: 'Specimen Vault', hint: '35 builds you can turn and take apart' },
+  ] },
+  { heading: 'Learn', links: [
+    { to: '/academy', label: 'Ogun Forge Academy', hint: 'Robotics lessons, 3D labs and quizzes' },
+  ] },
+  { heading: 'Studio', links: [
+    { to: '/services', label: 'Services', hint: 'Research, immersive builds and workshops' },
+    { to: '/community', label: 'The Hive', hint: 'Community, events and the waitlist' },
+    { to: '/about', label: 'About', hint: 'Our story, values and history' },
+    { to: '/contact', label: 'Contact', hint: 'Start a conversation' },
+  ] },
 ];
 
 const FOOTER = [
   { heading: 'Explore', links: [['/#divisions', 'Research divisions'], ['/kamitron', 'Living labs'], ['/vault', 'Specimen Vault'], ['/academy', 'Ogun Forge Academy']] },
   { heading: 'Studio', links: [['/services', 'Services'], ['/community', 'The Hive'], ['/about', 'About'], ['/contact', 'Contact']] },
 ] as const;
+
+/** Whether a menu link points at the page being shown (hash links only match their exact hash). */
+function isCurrent(to: string, pathname: string, hash: string) {
+  if (to === '/academy') return isAcademyPath(pathname);
+  const [path, anchor] = to.split('#');
+  return anchor ? pathname === path && hash === `#${anchor}` : pathname === path;
+}
 
 const ACADEMY_PREFIXES = ['/academy', '/course', '/lesson', '/labs', '/quiz', '/boss', '/flashcards', '/charts', '/tables',
   '/ideas', '/atlas', '/achievements', '/progress', '/glossary', '/beyond', '/manufacturing', '/mycelium'];
@@ -47,7 +74,7 @@ function useRouteScroll() {
 }
 
 /** Sign in, apply, or jump to your portal; admins also get the dashboard. */
-function AccountNav() {
+export function AccountNav() {
   const { access, me } = useMember();
   const auth = useAuth();
   const { pathname } = useLocation();
@@ -79,20 +106,54 @@ export function SiteHeader() {
   const toggleMotion = useUi(s => s.toggleMotion);
   const [menu, setMenu] = useState(false);
   const location = useLocation();
+  const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => { setMenu(false); }, [location.pathname, location.hash]);
-  const academy = isAcademyPath(location.pathname);
+
+  // While the phone menu is open: hold the page still, close on Escape, and close if the window grows past it.
+  useEffect(() => {
+    if (!menu) return;
+    // Lock the root, not body: an overflow on body makes it the scroller and unsticks the header.
+    const root = document.documentElement;
+    const { overflow } = root.style;
+    root.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); menuButton.current?.focus(); } };
+    const wide = window.matchMedia('(min-width: 901px)');
+    const onWide = () => { if (wide.matches) setMenu(false); };
+    window.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => { root.style.overflow = overflow; window.removeEventListener('keydown', onKey); wide.removeEventListener('change', onWide); };
+  }, [menu]);
+
+  const current = (to: string) => isCurrent(to, location.pathname, location.hash);
   return (
     <header className="sg-header">
       <Link to="/" className="sg-brand" aria-label="Kamitron home"><span className="sg-brand-mark"><Glyph kind="sun" lit /></span>KAMITRON</Link>
-      <button className="sg-menu" type="button" aria-expanded={menu} aria-controls="sg-nav" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}</button>
-      <nav id="sg-nav" className={menu ? 'sg-nav sg-nav-open' : 'sg-nav'} aria-label="Primary">
-        {NAV.map(n => {
-          const current = n.to === '/academy' ? academy : location.pathname === n.to;
-          return <Link key={n.to} to={n.to} className={current ? 'is-current' : undefined} aria-current={current ? 'page' : undefined}>{n.label}</Link>;
-        })}
+      <nav className="sg-nav" aria-label="Primary">
+        {NAV.map(n => <Link key={n.to} to={n.to} className={current(n.to) ? 'is-current' : undefined} aria-current={current(n.to) ? 'page' : undefined}>{n.label}</Link>)}
         <AccountNav />
       </nav>
       <button type="button" className="sg-motion" onClick={toggleMotion} aria-pressed={!motion}>{motion ? 'Pause motion' : 'Resume motion'}</button>
+      <button ref={menuButton} className="sg-menu" type="button" aria-expanded={menu} aria-controls="sg-drawer" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>
+        <span className={menu ? 'sg-burger is-open' : 'sg-burger'} aria-hidden="true"><i /><i /><i /></span>
+      </button>
+      <div id="sg-drawer" className={menu ? 'sg-drawer is-open' : 'sg-drawer'} hidden={!menu}>
+        <nav aria-label="Site menu">
+          {MENU_GROUPS.map(g => (
+            <div key={g.heading} className="sg-drawer-group">
+              <h2>{g.heading}</h2>
+              {g.links.map(l => (
+                <Link key={l.to} to={l.to} className={current(l.to) ? 'is-current' : undefined} aria-current={current(l.to) ? 'page' : undefined}>
+                  <span>{l.label}</span><small>{l.hint}</small>
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="sg-drawer-foot">
+          <AccountNav />
+          <button type="button" className="sg-drawer-motion" onClick={toggleMotion} aria-pressed={!motion}>{motion ? 'Pause motion' : 'Resume motion'}</button>
+        </div>
+      </div>
     </header>
   );
 }
