@@ -238,3 +238,146 @@
 @media (max-width: 540px) {
   .kf { grid-template-columns: 1fr; }
 }
+
+/* ======================================================================
+   Phone-first navigation and layout pass
+   ====================================================================== */
+
+/* Studio header stays in reach on long pages. Not on academy pages, which have their own sticky bar. */
+.sg:not(.sg-chrome) > .sg-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  isolation: isolate;
+}
+/* Full-bleed bar background (the header itself is capped at 1600px). No clip-path: it would clip the phone menu. */
+.sg:not(.sg-chrome) > .sg-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -100vmax;
+  background: #081310;
+  border-bottom: 1px solid #a8c9a220;
+  pointer-events: none;
+}
+.sg [id] { scroll-margin-top: 84px; }
+.kp-sec, .kp-card { scroll-margin-top: 84px; }
+
+/* Menu button: a 44px icon, shown only when the bar collapses. */
+.sg-header .sg-menu { width: 44px; height: 44px; padding: 0; place-items: center; position: relative; z-index: 2; }
+.sg-burger { position: relative; display: block; width: 20px; height: 14px; }
+.sg-burger i { position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .25s, opacity .2s, top .25s; }
+.sg-burger i:nth-child(1) { top: 0; }
+.sg-burger i:nth-child(2) { top: 6px; }
+.sg-burger i:nth-child(3) { top: 12px; }
+.sg-burger.is-open i:nth-child(1) { top: 6px; transform: rotate(45deg); }
+.sg-burger.is-open i:nth-child(2) { opacity: 0; }
+.sg-burger.is-open i:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+/* The phone menu: full screen under the bar, grouped, every page one tap away. */
+.sg-drawer { display: none; }
+.sg-drawer h2 {
+  margin: 0 0 4px;
+  font: 500 11.5px 'JetBrains Mono', monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #d2bb86;
+}
+.sg-drawer-group + .sg-drawer-group { margin-top: 26px; }
+.sg-drawer nav a { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 10px 0; border-bottom: 1px solid #a8c9a21f; color: #f6edda; }
+.sg-drawer nav a span { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 500; letter-spacing: -.02em; }
+.sg-drawer nav a small { font-size: .86rem; color: #9fb39b; }
+.sg-drawer nav a.is-current span { color: var(--gold); }
+.sg-drawer nav a:hover span, .sg-drawer nav a:focus-visible span { color: var(--gold); }
+.sg-drawer-foot { margin-top: 28px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.sg-drawer .sg-account { margin: 0; padding-top: 18px; gap: 12px; }
+.sg-drawer .sg-account a, .sg-drawer .sg-signout { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; }
+.sg-drawer .sg-account a:not(.sg-account-cta) { padding: 0 18px; border: 1px solid #b4a57565; border-radius: 4px; color: #ead8ae; }
+.sg .sg-drawer .sg-account a.sg-account-cta { padding: 0 22px; }
+.sg-drawer-motion { align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px solid #bdc9ad44; border-radius: 4px; background: transparent; color: #c5d1bd; font: inherit; font-size: .9rem; cursor: pointer; }
+
+@media (max-width: 900px) {
+  .sg-header .sg-nav, .sg-header > .sg-motion { display: none; }
+  .sg-header .sg-menu { display: grid; margin-left: auto; }
+  .sg-header .sg-brand { position: relative; z-index: 2; }
+  .sg-drawer.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -2; /* under the bar's own background, so the bar stays solid as the menu scrolls */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 92px 6vw 40px;
+    background: #081310;
+    animation: sg-drawer-in .22s ease-out both;
+  }
+  /* Academy pages carry their own phone bar and menu, so the studio bar steps aside there. */
+  .sg.sg-chrome > .sg-header { display: none; }
+}
+@media (min-width: 901px) { .sg-drawer, .sg-drawer.is-open { display: none !important; } }
+@keyframes sg-drawer-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* Desktop bar: seven links plus account, so tighten a little before it collapses. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .sg-header { gap: 16px; }
+  .sg-nav { gap: 16px; }
+  .sg-nav a { font-size: .88rem; }
+  .sg-header > .sg-motion { padding: 9px 10px; }
+}
+
+/* Account links inside the academy's phone sheet. */
+.sg-sheet-account { background: transparent; }
+.sg-sheet-account .sg-account { border: 0; margin: 0; padding: 0; gap: 10px; }
+.sg-sheet-account .sg-account a, .sg-sheet-account .sg-signout { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 4px; }
+.sg-sheet-account .sg-account a:not(.sg-account-cta) { border: 1px solid #b4a57565; color: #ead8ae; }
+
+/* "On this page" jump links under the page hero. */
+.kp-toc { max-width: 1500px; margin: 0 auto; padding: 0 6vw; display: flex; align-items: center; gap: 14px; }
+.kp-toc-label { flex: none; font: 500 11.5px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #d2bb86; }
+.kp-toc ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.kp-toc a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #8caa8455; border-radius: 999px; color: #d6e0cf; font-size: .9rem; white-space: nowrap; }
+.kp-toc a:hover, .kp-toc a:focus-visible { border-color: var(--gold); color: var(--gold); }
+
+@media (max-width: 760px) {
+  /* Jump links scroll sideways in one row instead of stacking into a wall. */
+  .kp-toc { display: block; padding: 0; }
+  .kp-toc-label { display: block; padding: 0 6vw 8px; }
+  .kp-toc ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0 6vw 4px;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 85%, transparent);
+    mask: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .kp-toc ul::-webkit-scrollbar { display: none; }
+  .kp-toc li:last-child { padding-right: 12vw; }
+  .kp-toc a { min-height: 44px; }
+
+  /* Comfortable tap targets for links and small buttons. */
+  .kf { gap: 28px; }
+  .kf-col { gap: 0; }
+  .kf-col a { min-height: 44px; display: inline-flex; align-items: center; }
+  .kf-col p { margin-top: 4px; }
+  .kf-base { line-height: 2; }
+  .kf-base a { display: inline-block; padding: 8px 0; }
+  .kp-actions > a:not(.sg-cta):not(.sg-secondary), .kp-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .kp-actions { gap: 4px 20px; }
+  .kp-copy { min-height: 44px; padding: 0 16px; }
+  .kp-waitlist .sg-cta, .kp-form .sg-cta { width: 100%; }
+
+  /* Small mono labels stay readable. */
+  .sg .sg-kicker { font-size: 11px; }
+  .sg-division-top, .sg-domain { font-size: 11.5px !important; }
+  .sg-feature-visual span { font-size: 11px; }
+}
+
+@media (max-width: 540px) {
+  .sg-header .sg-menu { width: 44px; height: 44px; font-size: inherit; padding: 0; }
+  .sg-drawer.is-open { padding-top: 84px; }
+  .sg-coordinate { display: none; }
+  /* Division cards: no tall empty space above the copy. */
+  .sg-division { min-height: 0; padding: 22px; }
+  .sg-glyph { width: 84px; height: 84px; margin: 12px auto 18px; }
+  .sg-actions .sg-cta, .sg-actions .sg-secondary { flex: 1 1 auto; }
+}

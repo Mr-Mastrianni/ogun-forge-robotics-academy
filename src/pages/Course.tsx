@@ -62,7 +62,7 @@ export default function Course() {
                   <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-k-gold/40 bg-gradient-to-br from-[#3a1206] to-k-panel font-display text-lg text-k-gold">
                     {String(w.week).padStart(2, '0')}
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[12rem] flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-heading text-lg font-bold text-white">{w.title}</h3>
                       {weekDone && <Chip tone="myco">✓ week complete</Chip>}
@@ -77,7 +77,7 @@ export default function Course() {
                   {boss && (
                     <Link
                       to={`/boss/${w.week}`}
-                      className={`btn ${bossScore !== undefined && bossScore / boss.questions.length >= 0.8 ? 'btn-myco' : 'btn-ghost'}`}
+                      className={`btn w-full justify-center sm:w-auto ${bossScore !== undefined && bossScore / boss.questions.length >= 0.8 ? 'btn-myco' : 'btn-ghost'}`}
                     >
                       ⚔ {boss.title}
                     </Link>

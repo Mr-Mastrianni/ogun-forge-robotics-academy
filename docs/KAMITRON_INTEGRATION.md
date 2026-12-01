@@ -12,7 +12,7 @@ Ogun Forge remains the main application, design system, navigation shell, course
 | Inner Kingdom and four characters | `/kamitron#series` |
 | Conscious AI & Security / Hidden Builders tracks | `/kamitron#academy` |
 | Historical engineering archive | `/kamitron#builders` |
-| Hive waitlist | `/kamitron#join` |
+| Hive waitlist | `/community#join` |
 | 35 specimens, seven labs, rank ladder, membership plans | `/vault` |
 | Public studio preview and local GLB test tool | `/vault#owner` |
 | AI consulting, training, automation, immersive development | `/services` |

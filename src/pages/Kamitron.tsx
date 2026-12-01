@@ -17,6 +17,19 @@ export default function Kamitron() {
   const container = useRef<HTMLDivElement>(null);
   const page = KAMITRON_PAGES.find(p => p.path === location.pathname) ?? KAMITRON_PAGES[0];
   const [copyStatus, setCopyStatus] = useState('');
+  const [sections, setSections] = useState<{ id: string; label: string }[]>([]);
+
+  // "On this page": one jump link per titled section, so long pages are quick to scan on a phone.
+  useEffect(() => {
+    const found = [...(container.current?.querySelectorAll<HTMLElement>('section.kp-sec') ?? [])].flatMap(sec => {
+      const h2 = sec.querySelector('h2');
+      const label = h2?.textContent?.trim();
+      if (!label) return [];
+      if (!sec.id) sec.id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      return [{ id: sec.id, label }];
+    });
+    setSections(found);
+  }, [page.key]);
 
   useEffect(() => {
     setPageMeta({ title: `${page.title} · Kamitron`, description: page.lead, path: page.path });
@@ -67,6 +80,12 @@ export default function Kamitron() {
     <PageHero glyph={page.glyph} kicker={page.kicker} title={page.heading} lead={page.lead}>
       {page.actions.map(([href, label], i) => <Link key={href} className={i === 0 ? 'sg-cta' : 'sg-secondary'} to={href.startsWith('#') ? page.path + href : href}>{label}</Link>)}
     </PageHero>
+    {sections.length >= 3 && (
+      <nav className="kp-toc" aria-label="On this page">
+        <span className="kp-toc-label">On this page</span>
+        <ul>{sections.map(s => <li key={s.id}><Link to={`${page.path}#${s.id}`}>{s.label}</Link></li>)}</ul>
+      </nav>
+    )}
     <p role="status" className="kp-copy-status">{copyStatus}</p>
     {/* Static, reviewed repository content; scripts, event attributes and source styles were removed during migration. */}
     <div key={page.key} ref={container} className="kp" onClick={click} onSubmit={submit} dangerouslySetInnerHTML={{ __html: CONTENT[page.key] }} />

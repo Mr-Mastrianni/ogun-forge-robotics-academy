@@ -27,7 +27,9 @@ body {
   background: #081310;
   color: #f6edda;
   font-family: 'Outfit', system-ui, sans-serif;
+  /* clip, not hidden: hidden turns body into a scroll container and breaks every sticky header. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
