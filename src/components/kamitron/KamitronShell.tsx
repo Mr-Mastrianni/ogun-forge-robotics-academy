@@ -25,8 +25,8 @@ const NAV = [
 const MENU_GROUPS: { heading: string; links: { to: string; label: string; hint: string }[] }[] = [
   { heading: 'Explore', links: [
     { to: '/#divisions', label: 'Research divisions', hint: 'Six paths through the studio' },
-    { to: '/kamitron', label: 'Living labs', hint: 'Biomimicry, earth restoration and Inner Kingdom' },
-    { to: '/vault', label: 'Specimen Vault', hint: '35 builds you can turn and take apart' },
+    { to: '/kamitron', label: 'Living labs', hint: 'The seven labs and the Inner Kingdom series' },
+    { to: '/vault', label: 'Specimen Vault', hint: '35 builds across the seven labs' },
   ] },
   { heading: 'Learn', links: [
     { to: '/academy', label: 'Ogun Forge Academy', hint: 'Robotics lessons, 3D labs and quizzes' },

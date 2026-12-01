@@ -11,7 +11,7 @@ export const SPECIMENS = labs.flatMap(lab => lab.items.map((item, tier) => ({
 export type Specimen = (typeof SPECIMENS)[number];
 export const KAMITRON_PAGES = [
   {
-    path: '/kamitron', title: 'Living labs', key: 'factory', summary: 'Biomimicry, earth restoration, energy, the Academy and Inner Kingdom',
+    path: '/kamitron', title: 'Living labs', key: 'factory', summary: 'Seven labs for biomimicry, earth restoration, energy, AI and heritage, plus Inner Kingdom',
     glyph: 'mycelium', kicker: 'Living labs', heading: 'Technology the Earth would grow.',
     lead: 'Biomimicry, mycoremediation and ambient energy, inspired by the living intelligence of the planet and the human body.',
     actions: [['/vault', 'Enter the Specimen Vault'], ['#series', 'Meet Inner Kingdom']],
